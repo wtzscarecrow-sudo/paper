@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf8f4">
+<meta name="description" content="点一下纸边，把藏在纸里的小画折出来。">
+<title>折纸集 · 把小画折出来</title>
+<link rel="stylesheet" href="style.css">
+<script src="game.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">◩</span><span>折纸集<small>PAPER FOLDS</small></span></a>
+    <div class="top-actions">
+      <button class="soft sound" id="sound" type="button" aria-pressed="false"><span aria-hidden="true">♪</span><span id="sound-label">音效关</span></button>
+      <button class="soft" type="button" id="help" aria-label="玩法说明"><span aria-hidden="true">?</span></button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div><p class="eyebrow"><span></span> 折纸拼图</p><h1>把小画折出来<span>。</span></h1></div>
+    <div class="intro-actions">
+      <p>点一下纸边，拼起藏在纸里的图案。</p>
+      <button class="soft chapter-link" id="chapter-play" type="button">玩「窗边四季」 <span aria-hidden="true">→</span></button>
+      <button class="soft chapter-link" id="irregular-play" type="button">玩异形折纸 <span aria-hidden="true">→</span></button>
+      <button class="hint chapter-link" id="branch-play" type="button">玩分支折叠 <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+  <div class="play-layout">
+    <section class="game" aria-label="折纸游戏">
+      <div class="board" id="board">
+        <div class="board-top"><span id="level-tag">第 01 关</span><span id="level-kind">初次见面</span></div>
+        <div class="surface" id="surface">
+          <canvas id="paper" width="760" height="440" aria-label="当前折纸图案"></canvas>
+          <div id="flaps"></div>
+        </div>
+        <div class="caption" id="caption" aria-live="polite"></div>
+      </div>
+      <div class="toolbar">
+        <div class="fold-count"><span id="moves">0</span> 次折叠</div>
+        <div class="controls">
+          <button class="soft" id="undo" type="button" title="撤销上一步（Z）"><span aria-hidden="true">↶</span> 撤销</button>
+          <button class="soft" id="reset" type="button" title="重开本关（R）"><span aria-hidden="true">⟳</span> 重来</button>
+          <button class="hint" id="hint" type="button" title="提示下一步（H）"><span aria-hidden="true">✧</span> 提示</button>
+        </div>
+      </div>
+    </section>
+    <aside class="side">
+      <section class="target">
+        <div class="section-label"><span aria-hidden="true">◎</span> <span id="target-label">目标图案</span></div>
+        <div class="art-frame" id="art-frame"><canvas id="target" width="260" height="260" aria-label="完整目标图案"></canvas></div>
+        <h2 id="level-name"></h2>
+        <p id="level-description"></p>
+        <button class="soft peek" id="peek" type="button" aria-pressed="false" hidden>查看完整图案</button>
+        <details class="branch-preview" id="branch-preview" hidden>
+          <summary>比较折后的 A / B</summary>
+          <div class="branch-preview-pair">
+            <figure><canvas id="preview-a" width="126" height="88" aria-label="沿折痕 A 折后的预览"></canvas><figcaption>A</figcaption></figure>
+            <figure><canvas id="preview-b" width="126" height="88" aria-label="沿折痕 B 折后的预览"></canvas><figcaption>B</figcaption></figure>
+          </div>
+        </details>
+      </section>
+      <section class="status-card" id="status-card">
+        <div class="section-label"><span aria-hidden="true" id="status-icon">✦</span> <span id="status-title">折纸手记</span></div>
+        <p id="status-text"></p>
+        <button type="button" id="next" hidden>下一关 <span aria-hidden="true">→</span></button>
+      </section>
+    </aside>
+  </div>
+  <section class="collection" aria-labelledby="collection-title">
+    <div class="collection-head"><h2 id="collection-title">折纸图鉴</h2><span id="progress" aria-live="polite"></span></div>
+    <div class="levels" id="levels"></div>
+    <section class="chapter" aria-labelledby="branch-title">
+      <div class="chapter-head">
+        <div><h3 id="branch-title">分支折叠</h3><p>每一步选择一条折痕，带着叠好的纸一起翻过去。</p></div>
+      </div>
+      <div class="levels branch-levels" id="branch-levels"></div>
+    </section>
+    <section class="chapter irregular-chapter" aria-labelledby="irregular-title">
+      <div class="chapter-head">
+        <div><h3 id="irregular-title">异形折纸</h3><p>一张完整的异形纸，沿斜折痕拼出图案。</p></div>
+      </div>
+      <div class="levels irregular-levels" id="irregular-levels"></div>
+    </section>
+    <section class="chapter" aria-labelledby="chapter-title">
+      <div class="chapter-head">
+        <div><h3 id="chapter-title" tabindex="-1">窗边四季</h3><p id="chapter-note"></p></div>
+        <span id="chapter-progress" aria-live="polite"></span>
+      </div>
+      <div class="panorama" id="panorama"></div>
+      <div class="levels season-levels" id="season-levels"></div>
+    </section>
+  </section>
+</main>
+<dialog id="instructions">
+  <div class="modal-head"><h2>怎么玩</h2><form method="dialog"><button class="soft" aria-label="关闭" type="submit">×</button></form></div>
+  <ol>
+    <li>点一下带箭头的纸边，露出藏在背面的图案。</li>
+    <li>让折起来的纸片拼成右侧的目标图案。</li>
+    <li>如果图案被纸片盖住，可以点纸片展开，或点「撤销」换个顺序。</li>
+    <li>遇到镂空纸片时，留意窗口下方露出的图案。剪影关可以随时查看完整图案。</li>
+    <li>在分支折叠关，每次都可选 A 或 B。对照目标轮廓和图案，选错可以撤销。</li>
+  </ol>
+  <form method="dialog"><button class="hint" type="submit">开始折纸</button></form>
+</dialog>
+</body>
+</html>
